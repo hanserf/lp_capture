@@ -1,0 +1,10 @@
+librosa
+pydub
+scipy
+numpy
+mutagen
+sqlalchemy
+scikit-learn
+sentence-transformers
+ffmpeg-python
+soundfile
