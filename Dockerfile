@@ -3,7 +3,6 @@ FROM ghcr.io/open-webui/open-terminal
 ARG DEBIAN_FRONTEND=noninteractive
 ARG USER_UID=1000
 ARG USER_GID=1000
-ARG NRFX_TAG=v4.7.1
 USER root
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
