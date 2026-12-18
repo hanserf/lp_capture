@@ -1,2 +1,6 @@
 open-terminal/*
-
+**.pyc
+.open-webui/**
+.opencode/**
+venv
+open-terminal/

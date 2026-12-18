@@ -1,39 +1,21 @@
 services:
-  
-  python-dev:
-    build: .
-    container_name: python-dev
-    # Required for OpenCode TUI (interactive terminal)
-    tty: true 
-    stdin_open: true
-      # MAP THE USB DEVICE HERE
-#    network_mode: bridge
+  open-terminal-lp-capture:
+    image: ghcr.io/open-webui/open-terminal:latest
+    container_name: open-terminal-lp-capture
+    restart: unless-stopped
     ports:
-      - 4096:4096
-      - 8000:8000
-      
+      - "8001:8001"
     volumes:
-      # Mount your local project code into the container
+      - open-terminal:/home/user
       - .:/tmp/develop
-      # PERSISTENCE: Mount a volume for OpenCode config and auth (API keys)
-      - ./open-terminal:/home/user/
-      - .opencode/config.json:/home/user/.opencode/config.json
-      
+    working_dir: /tmp/develop 
     environment:
-      # You can pass your API keys here or configure them inside the TUI
-      #OPENCODE_API_KEY: ${OPENCODE_API_KEY}
-      OPENCODE_SERVER_USERNAME: opencode
-      OPENCODE_SERVER_PASSWORD: ""
-      OPENCODE_PORT: 4096
-      OPENCODE_HOSTNAME: 0.0.0.0
-      OLLAMA_BASE_URL: http://ollama:11434/v1
-      OPENCODE_API_KEY: ollama 
+      - OPEN_TERMINAL_API_KEY=your-secret-key
+    network_mode: "bridge"
 
-   # Ensure the container starts in the project directory
-    working_dir: /tmp/develop
-    extra_hosts:
-      - host.docker.internal:host-gateway
-    
-#volumes:
-#  opencode_config:
-#  opencode_data:
+#networks:
+#  bridge:
+#    external: true
+
+volumes:
+  open-terminal:
