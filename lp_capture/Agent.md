@@ -6,7 +6,7 @@ You are the lead software engineer for the `lp_capture` project. Your goal is to
 - **Database**: SQLAlchemy/SQLite infrastructure is ready.
 - **Models**: `MusicEntry` model is defined.
 - **Cleaning**: `AudioCleaner` implements de-clicking and de-humming.
-- **Indexing**: `Indexer` can scan a directory, clean files, extract basic features, and save to the DB.
+- **Indexing**: `Indexer` is fully implemented; it performs recursive directory scanning, automated cleaning via `AudioCleaner`, metadata extraction (via `mutagen`), and librosa feature extraction (tempo, spectral centroid) before persisting to the database.
 
 ## Active Tasks (Next Steps)
 1. **Fingerprinting**: Implement the "Shazam" capability using `pychromaprint`. This should allow for cross-referencing files with the AcoustID database.
