@@ -10,7 +10,7 @@ class AudioCleaner:
         # Apply a high-pass filter at 60Hz (standard for US power hum)
         # Adjust to 50Hz if you are in Europe/Asia.
         sos = signal.butter(10, 60, 'hp', fs=sr, output='sos')
-        y_filtered = signal.filtfilt(sos, y)
+        y_filtered = signal.sosfiltfilt(sos, y)
         return y_filtered
 
     @staticmethod

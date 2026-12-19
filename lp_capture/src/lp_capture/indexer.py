@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 
 from .database import SessionLocal
 from .models import MusicEntry
-from .cleaner import AudioCleaner
+from .fingerprinter import Fingerprinter
+
 
 class Indexer:
     """
@@ -92,6 +93,9 @@ class Indexer:
             if 'genre' in audio: genre = str(audio['genre'][0])
             raw_metadata = str(audio.tags) if hasattr(audio, 'tags') else str(audio)
 
+        # 3.5 Generate Acoustic Fingerprint
+        fingerprint = Fingerprinter.generate_fingerprint(str(input_path))
+
         # 4. Extract Audio Features using Librosa
         # We load the cleaned file to get the high-quality features
         y, sr = librosa.load(cleaned_path, sr=None)
@@ -117,6 +121,7 @@ class Indexer:
             genre=genre,
             tempo=tempo,
             spectral_centroid=avg_spectral_centroid,
+            fingerprint=fingerprint,
             raw_metadata=raw_metadata
         )
         
@@ -125,6 +130,14 @@ class Indexer:
             db.commit()
             db.refresh(entry)
         else:
-            print(f"[Dry Run] Skipping database commit for: {input_path.name}")
+            print(f"[Dry Run] Processed result for {input_path.name}:")
+            print(f"  - Artist: {entry.artist}")
+            print(f"  - Album: {entry.album}")
+            print(f"  - Genre: {entry.genre}")
+            print(f"  - Tempo: {entry.tempo:.2f}")
+            print(f"  - Spectral Centroid: {entry.spectral_centroid:.2f}")
+            print(f"  - Fingerprint: {entry.fingerprint}")
+            print(f"  - File Path: {entry.file_path}")
+
             
         return entry

@@ -13,5 +13,7 @@ class MusicEntry(Base):
     # Features for "Mood" searching
     tempo = Column(Float)
     spectral_centroid = Column(Float)
+    # Acoustic fingerprint for identification
+    fingerprint = Column(String)
     # Raw data for similarity matching
     raw_metadata = Column(Text)

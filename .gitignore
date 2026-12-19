@@ -12,3 +12,4 @@ lp_capture/test
 .agents/
 .claude/
 .codex/
+cleaned_lps/

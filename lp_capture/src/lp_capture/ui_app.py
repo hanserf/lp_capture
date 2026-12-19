@@ -52,12 +52,12 @@ if action_type == "Scan & Index New Files":
                     indexer.scan_and_index(source_dir, dry_run=dry_run)
                     
                     st.success("Indexing complete!")
-                else:
-                    st.error("Directory path does not exist.")
             else:
-                st.warning("Please enter a valid path.")
+                st.error("Directory path does not exist.")
         else:
-            st.warning("Please enter a source directory.")
+            st.warning("Please enter a valid path.")
+    else:
+        st.warning("Please enter a source directory.")
 
 # --- Action: Browse Records ---
 elif action_type == "Browse Records":
