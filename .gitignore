@@ -4,3 +4,11 @@ open-terminal/*
 .opencode/**
 venv
 open-terminal/
+lp_capture/.venv
+lp_capture/build
+lp_capture/dist
+lp_capture/src/lp_capture.egg-info
+lp_capture/test
+.agents/
+.claude/
+.codex/

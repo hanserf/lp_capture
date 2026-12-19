@@ -18,7 +18,13 @@ setup(
         "sentence-transformers",
         "ffmpeg-python",
         "soundfile",
+        "streamlit",
     ],
     python_requires=">=3.8",
     include_package_data=True,
+    entry_points={
+        'console_scripts': [
+            'lp_capture = lp_capture.cli:main',
+        ],
+    },
 )

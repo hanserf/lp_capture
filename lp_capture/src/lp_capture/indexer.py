@@ -15,24 +15,30 @@ class Indexer:
     Handles the discovery, cleaning, feature extraction, and persistence
     of LP recordings into the database.
     """
-    def __init__(self, output_dir: str):
+    def __init__(self, output_dir: str, dry_run: bool = False):
         """
         Initialize the Indexer with a directory for cleaned audio files.
         
         Args:
             output_dir (str): Path where cleaned files will be saved.
+            dry_run (bool): If True, records will not be saved to the database.
         """
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.dry_run = dry_run
 
-    def scan_and_index(self, source_dir: str):
+    def scan_and_index(self, source_dir: str, dry_run: Optional[bool] = None):
         """
         Scans a directory for audio files, cleans them, extracts features,
         and saves the records to the database.
 
         Args:
             source_dir (str): The directory containing raw LP recordings.
+            dry_run (bool, optional): Override the dry_run setting for this scan.
         """
+        if dry_run is not None:
+            self.dry_run = dry_run
+
         db = SessionLocal()
         source_path = Path(source_dir)
         
@@ -43,7 +49,7 @@ class Indexer:
         # Supported extensions
         extensions = ('.mp3', '.wav', '.flac', '.m4a', '.ogg')
         
-        print(f"Starting scan of {source_path}...")
+        print(f"Starting scan of {source_path} (Dry Run: {self.dry_run})...")
         files_indexed = 0
         
         for file_path in source_path.rglob('*'):
@@ -114,7 +120,11 @@ class Indexer:
             raw_metadata=raw_metadata
         )
         
-        db.add(entry)
-        db.commit()
-        db.refresh(entry)
+        if not self.dry_run:
+            db.add(entry)
+            db.commit()
+            db.refresh(entry)
+        else:
+            print(f"[Dry Run] Skipping database commit for: {input_path.name}")
+            
         return entry
