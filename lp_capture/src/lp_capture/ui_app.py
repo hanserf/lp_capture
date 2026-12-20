@@ -84,21 +84,58 @@ elif action_type == "Single File Upload":
         with col_plot1:
             st.subheader("Waveform (Time Series)")
             # Plotly Waveform
+            duration = len(y) / sr
+            times = np.linspace(0, duration, len(y))
+            
             fig_wave = go.Figure()
-            fig_wave.add_trace(go.Scatter(y=y, mode='lines', name='Waveform'))
+            fig_wave.add_trace(go.Scatter(x=times, y=y, mode='lines', name='Waveform'))
             fig_wave.update_layout(
-                title="Waveform",
-                xaxis_title="Samples",
+                title="Waveform (Click & Drag to Select Region)",
+                xaxis_title="Time (s)",
                 yaxis_title="Amplitude",
                 height=400,
-                template="plotly_white"
+                template="plotly_white",
+                dragmode='select'  # Enable selection box/lasso
             )
-            st.plotly_chart(fig_wave, use_container_width=True)
             
-            # Range Selection
-            st.write("Select Range:")
-            start_idx = st.slider("Start Sample", 0, len(y), 0)
-            end_idx = st.slider("End Sample", 0, len(y), len(y))
+            # Capture selection from the Plotly chart
+            selection = st.plotly_chart(fig_wave, on_select="rerun", use_container_width=True)
+            
+            # Range Selection Logic
+            start_time, end_time = 0.0, duration
+            selection_active = False
+
+            # Check if there is a selection in the plot
+            if selection and "selection" in selection and selection["selection"]:
+                selection_data = selection["selection"]
+                if isinstance(selection_data, list):
+                    # Extract x-coordinates from selected points
+                    x_coords = [p["x"] for p in selection_data if isinstance(p, dict) and "x" in p]
+                    if x_coords:
+                        start_time = min(x_coords)
+                        end_time = max(x_coords)
+                        selection_active = True
+                        st.info(f"Selected range: {start_time:.2f}s - {end_time:.2f}s")
+                elif isinstance(selection_data, dict):
+                    # Handle case where selection might be a single dict
+                    if "x" in selection_data:
+                        start_time = selection_data["x"]
+                        end_time = selection_data.get("x2", start_time) # adjust based on actual keys
+                        selection_active = True
+                        st.info(f"Selected range: {start_time:.2f}s - {end_time:.2f}s")
+            
+            # Fallback to sliders if no selection is active
+            if not selection_active:
+                st.write("Manual Range Selection:")
+                start_time = st.slider("Start Time (s)", 0.0, duration, 0.0, step=0.1)
+                end_time = st.slider("End Time (s)", 0.0, duration, duration, step=0.1)
+            
+            # Ensure the range is valid
+            start_time = max(0.0, min(start_time, duration))
+            end_time = max(start_time, min(end_time, duration))
+            
+            start_idx = int(start_time * sr)
+            end_idx = int(end_time * sr)
             
             selected_y = y[start_idx:end_idx]
             
@@ -112,7 +149,7 @@ elif action_type == "Single File Upload":
                 fig_fft = go.Figure()
                 fig_fft.add_trace(go.Scatter(x=freqs_selected, y=D_selected, mode='lines', name='FFT'))
                 fig_fft.update_layout(
-                    title="Frequency Spectrum (Selected Range)",
+                    title=f"Frequency Spectrum ({start_time:.1f}s - {end_time:.1f}s)",
                     xaxis_title="Frequency (Hz)",
                     yaxis_title="Magnitude",
                     height=400,
