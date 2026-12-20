@@ -1,4 +1,4 @@
-import pychromaprint
+import chromaprint
 import logging
 
 # Set up logging
@@ -24,7 +24,7 @@ class Fingerprinter:
         try:
             # Chromaprint generates a unique string representing the 
             # acoustic fingerprint of the audio.
-            fingerprint = pychromaprint.fingerprint(file_path)
+            fingerprint = chromaprint.fingerprint(file_path)
             return fingerprint
         except Exception as e:
             logger.error(f"Error generating fingerprint for {file_path}: {e}")

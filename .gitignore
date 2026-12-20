@@ -13,3 +13,5 @@ lp_capture/test
 .claude/
 .codex/
 cleaned_lps/
+**.db
+.env

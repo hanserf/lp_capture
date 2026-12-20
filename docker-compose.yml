@@ -11,6 +11,9 @@ services:
     working_dir: /tmp/develop 
     environment:
       - OPEN_TERMINAL_API_KEY=your-secret-key
+        # Pass-through from .env — values match recommendation
+      - ACOUSTID_API_KEY
+      
     network_mode: "bridge"
 
 #networks:

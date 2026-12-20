@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from .database import SessionLocal
 from .models import MusicEntry
 from .fingerprinter import Fingerprinter
+from .metadata_service import MetadataService
+from .cleaner import AudioCleaner
 
 
 class Indexer:
@@ -93,10 +95,19 @@ class Indexer:
             if 'genre' in audio: genre = str(audio['genre'][0])
             raw_metadata = str(audio.tags) if hasattr(audio, 'tags') else str(audio)
 
-        # 3.5 Generate Acoustic Fingerprint
+        # 4. Generate Fingerprint and Fetch Missing Metadata
         fingerprint = Fingerprinter.generate_fingerprint(str(input_path))
+        
+        if artist == "Unknown" or album == "Unknown":
+            meta_service = MetadataService()
+            acoustid_data = meta_service.fetch_metadata(fingerprint, str(input_path))
+            if acoustid_data:
+                artist = acoustid_data.get("artist", artist)
+                album = acoustid_data.get("album", album)
+                genre = acoustid_data.get("genre", genre)
+                print(f"[MetadataService] Fetched metadata from AcoustID for {input_path.name}")
 
-        # 4. Extract Audio Features using Librosa
+        # 5. Extract Audio Features using Librosa
         # We load the cleaned file to get the high-quality features
         y, sr = librosa.load(cleaned_path, sr=None)
         
@@ -112,7 +123,7 @@ class Indexer:
         spectral_centroids = librosa.feature.spectral_centroid(y=y, sr=sr)[0]
         avg_spectral_centroid = float(np.mean(spectral_centroids))
 
-        # 5. Save to Database
+        # 6. Save to Database
         entry = MusicEntry(
             file_path=str(cleaned_path),
             file_name=input_path.name,
@@ -138,6 +149,5 @@ class Indexer:
             print(f"  - Spectral Centroid: {entry.spectral_centroid:.2f}")
             print(f"  - Fingerprint: {entry.fingerprint}")
             print(f"  - File Path: {entry.file_path}")
-
             
         return entry
