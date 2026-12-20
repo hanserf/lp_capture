@@ -4,7 +4,8 @@ import os
 import sys
 import numpy as np
 import librosa
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import plotly.express as px
 from io import BytesIO
 
 # Add the 'src' directory to the python path so that 'lp_capture' can be imported.
@@ -82,24 +83,44 @@ elif action_type == "Single File Upload":
         
         with col_plot1:
             st.subheader("Waveform (Time Series)")
-            fig_wave, ax_wave = plt.subplots()
-            ax_wave.plot(y, color='blue', alpha=0.7)
-            ax_wave.set_title("Waveform")
-            ax_wave.set_xlabel("Samples")
-            ax_wave.set_ylabel("Amplitude")
-            st.pyplot(fig_wave)
-
+            # Plotly Waveform
+            fig_wave = go.Figure()
+            fig_wave.add_trace(go.Scatter(y=y, mode='lines', name='Waveform'))
+            fig_wave.update_layout(
+                title="Waveform",
+                xaxis_title="Samples",
+                yaxis_title="Amplitude",
+                height=400,
+                template="plotly_white"
+            )
+            st.plotly_chart(fig_wave, use_container_width=True)
+            
+            # Range Selection
+            st.write("Select Range:")
+            start_idx = st.slider("Start Sample", 0, len(y), 0)
+            end_idx = st.slider("End Sample", 0, len(y), len(y))
+            
+            selected_y = y[start_idx:end_idx]
+            
         with col_plot2:
             st.subheader("FFT Viewer (Frequency Spectrum)")
-            # Compute FFT
-            D = np.abs(librosa.stft(y)[0])
-            freqs = librosa.fft_frequencies(sr=sr) # Correct frequency axis            
-            fig_fft, ax_fft = plt.subplots()
-            ax_fft.plot(D, color='red', alpha=0.7)
-            ax_fft.set_title("Frequency Spectrum")
-            ax_fft.set_xlabel("Frequency Bin")
-            ax_fft.set_ylabel("Magnitude")
-            st.pyplot(fig_fft)
+            if len(selected_y) > 0:
+                # Compute FFT for selected range
+                D_selected = np.abs(librosa.stft(selected_y)[0])
+                freqs_selected = librosa.fft_frequencies(sr=sr)
+                
+                fig_fft = go.Figure()
+                fig_fft.add_trace(go.Scatter(x=freqs_selected, y=D_selected, mode='lines', name='FFT'))
+                fig_fft.update_layout(
+                    title="Frequency Spectrum (Selected Range)",
+                    xaxis_title="Frequency (Hz)",
+                    yaxis_title="Magnitude",
+                    height=400,
+                    template="plotly_white"
+                )
+                st.plotly_chart(fig_fft, use_container_width=True)
+            else:
+                st.warning("No range selected.")
 
         # --- Advanced Mode Section ---
         if advanced_mode:
