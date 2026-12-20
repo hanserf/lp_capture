@@ -18,7 +18,7 @@ class Indexer:
     Handles the discovery, cleaning, feature extraction, and persistence
     of LP recordings into the database.
     """
-    def __init__(self, output_dir: str, dry_run: bool = False):
+    def __init__(self, output_dir: str, dry_run: bool = True):
         """
         Initialize the Indexer with a directory for cleaned audio files.
         
@@ -67,13 +67,15 @@ class Indexer:
         print(f"Scan complete. Total files indexed: {files_indexed}")
         db.close()
 
-    def process_single_file(self, input_path: str, db: Session) -> Optional[MusicEntry]:
+    def process_single_file(self, input_path: str, db: Session, hp_freq: int = 60, click_thresh: float = 0.1) -> Optional[MusicEntry]:
         """
         Processes a single file through the cleaning, metadata, and feature extraction pipeline.
         
         Args:
             input_path (str): Path to the raw audio file.
             db (Session): Database session.
+            hp_freq (int): High-pass filter frequency.
+            click_thresh (float): De-click threshold.
             
         Returns:
             Optional[MusicEntry]: The created entry or None if processing failed.
@@ -86,12 +88,12 @@ class Indexer:
         # The existing _process_file logic handles the core pipeline.
         # We call it and return the result.
         try:
-            return self._process_file(path, db)
+            return self._process_file(path, db, hp_freq=hp_freq, click_thresh=click_thresh)
         except Exception as e:
             print(f"Error processing single file {input_path}: {e}")
             return None
 
-    def _process_file(self, input_path: Path, db: Session):
+    def _process_file(self, input_path: Path, db: Session, hp_freq: int = 60, click_thresh: float = 0.1):
         """
         The internal pipeline for a single file: 
         Clean -> Extract Metadata -> Extract Audio Features -> Save.
@@ -103,7 +105,7 @@ class Indexer:
         
         # 2. Clean the audio
         # AudioCleaner.process handles Load -> De-click -> De-hum -> Save
-        cleaned_path = AudioCleaner.process(str(input_path), str(output_path))
+        cleaned_path = AudioCleaner.process(str(input_path), str(output_path), hp_freq=hp_freq, click_thresh=click_thresh)
         
         # 3. Extract Metadata using Mutagen
         audio = MutagenFile(str(input_path))

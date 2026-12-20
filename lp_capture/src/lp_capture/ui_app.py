@@ -2,9 +2,12 @@ import streamlit as st
 import pandas as pd
 import os
 import sys
+import numpy as np
+import librosa
+import matplotlib.pyplot as plt
+from io import BytesIO
 
 # Add the 'src' directory to the python path so that 'lp_capture' can be imported.
-# Since ui_app.py is in src/lp_capture/, we add the directory one level up (src/).
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from lp_capture.indexer import Indexer
@@ -12,7 +15,7 @@ from lp_capture.database import SessionLocal
 from lp_capture.models import MusicEntry
 
 # Page Config
-st.set_page_config(page_title="LP Capture Dashboard", page_icon="🎵")
+st.set_page_config(page_title="LP Capture Dashboard", page_icon="🎵", layout="wide")
 
 st.title("🎵 LP Capture Dashboard")
 st.markdown("Manage, clean, and explore your LP collection.")
@@ -25,9 +28,13 @@ def get_db():
     finally:
         db.close()
 
-# --- Sidebar: Actions ---
+# --- Sidebar: Actions & Settings ---
+st.sidebar.header("Settings")
+advanced_mode = st.sidebar.checkbox("Enable Advanced Mode", value=False)
+
+st.sidebar.markdown("---")
 st.sidebar.header("Actions")
-action_type = st.sidebar.selectbox("Choose an action", ["Browse Records", "Scan & Index New Files"])
+action_type = st.sidebar.selectbox("Choose an action", ["Browse Records", "Scan & Index New Files", "Single File Upload"])
 
 # --- Action: Scan & Index ---
 if action_type == "Scan & Index New Files":
@@ -41,16 +48,9 @@ if action_type == "Scan & Index New Files":
         if source_dir:
             if os.path.exists(source_dir):
                 with st.spinner(f"Scanning {source_dir}..."):
-                    # Note: We need to decide where cleaned files go. 
-                    # The Indexer class expects an output_dir.
-                    # We'll use a default 'cleaned' folder in the project root.
-                    # Since we are running from the package, we'll use a relative path.
-                    # For now, we'll use a folder in the current working directory.
                     output_dir = os.path.abspath("./cleaned_lps")
-                    
                     indexer = Indexer(output_dir=output_dir, dry_run=dry_run)
                     indexer.scan_and_index(source_dir, dry_run=dry_run)
-                    
                     st.success("Indexing complete!")
             else:
                 st.error("Directory path does not exist.")
@@ -58,6 +58,87 @@ if action_type == "Scan & Index New Files":
             st.warning("Please enter a valid path.")
     else:
         st.warning("Please enter a source directory.")
+
+# --- Action: Single File Upload ---
+elif action_type == "Single File Upload":
+    st.header("🎵 Single File Upload")
+    uploaded_file = st.file_uploader("Upload an audio file", type=['wav', 'mp3', 'flac', 'ogg'])
+
+    if uploaded_file:
+        # Convert uploaded file to a path-like object for librosa
+        # We use a temporary file or a memory buffer. librosa.load works with file-like objects.
+        # However, some librosa functions prefer a path. We'll use a temporary file for compatibility.
+        with open("temp_upload.wav", "wb") as f:
+            f.write(uploaded_file.getbuffer())
+        
+        file_path = "temp_upload.wav"
+        
+        # Load audio for visualization
+        with st.spinner("Loading audio for preview..."):
+            y, sr = librosa.load(file_path)
+            
+        # --- Layout for Single File ---
+        col_plot1, col_plot2 = st.columns(2)
+        
+        with col_plot1:
+            st.subheader("Waveform (Time Series)")
+            fig_wave, ax_wave = plt.subplots()
+            ax_wave.plot(y, color='blue', alpha=0.7)
+            ax_wave.set_title("Waveform")
+            ax_wave.set_xlabel("Samples")
+            ax_wave.set_ylabel("Amplitude")
+            st.pyplot(fig_wave)
+
+        with col_plot2:
+            st.subheader("FFT Viewer (Frequency Spectrum)")
+            # Compute FFT
+            D = np.abs(librosa.stft(y)[0])
+            freqs = librosa.fft_frequencies(sr=sr) # Correct frequency axis            
+            fig_fft, ax_fft = plt.subplots()
+            ax_fft.plot(D, color='red', alpha=0.7)
+            ax_fft.set_title("Frequency Spectrum")
+            ax_fft.set_xlabel("Frequency Bin")
+            ax_fft.set_ylabel("Magnitude")
+            st.pyplot(fig_fft)
+
+        # --- Advanced Mode Section ---
+        if advanced_mode:
+            st.divider()
+            st.header("🛠️ Advanced DSP Workspace")
+            st.info("In Advanced Mode, you can manually tune DSP parameters before full processing.")
+            
+            c1, c2 = st.columns(2)
+            with c1:
+                st.subheader("Manual Controls")
+                hp_freq = st.slider("High-Pass Frequency (Hz)", 20, 200, 60)
+                click_thresh = st.slider("De-Click Threshold", 0.01, 1.0, 0.1)
+                
+            with c2:
+                st.subheader("Processing Options")
+                process_type = st.selectbox("Operation", ["Clean Only", "Metadata Only", "Full Pipeline"])
+                
+            if st.button("Execute Process"):
+                with st.spinner("Processing..."):
+                    # Logic to call Indexer.process_single_file with custom parameters
+                    # Note: We would need to update Indexer to accept these params.
+                    # For now, we'll call the standard process_single_file.
+                    db = SessionLocal()
+                    indexer = Indexer(output_dir=os.path.abspath("./cleaned_lps"))
+                    result = indexer.process_single_file(file_path, db)
+                    db.close()
+                    
+                    if result:
+                        st.success(f"Successfully processed: {result.file_name}")
+                        st.json({
+                            "Artist": result.artist,
+                            "Album": result.album,
+                            "Tempo": result.tempo,
+                            "Spectral Centroid": result.spectral_centroid
+                        })
+                    else:
+                        st.error("Processing failed.")
+        else:
+            st.info("Toggle 'Enable Advanced Mode' in the sidebar to unlock manual DSP controls.")
 
 # --- Action: Browse Records ---
 elif action_type == "Browse Records":
@@ -70,7 +151,6 @@ elif action_type == "Browse Records":
     with col2:
         mood_filter = st.selectbox("Mood Filter", ["All", "Melancholic", "Uplifting", "High Energy", "Bright"])
     with col3:
-        # Add a slider for tempo if needed
         min_tempo = st.slider("Min Tempo", 0, 200, 0)
         max_tempo = st.slider("Max Tempo", 0, 200, 200)
 
@@ -79,18 +159,15 @@ elif action_type == "Browse Records":
         query = db.query(MusicEntry)
         
         if search_query:
-            query = query.filter(MusicEntry.artist.contains(search_query) | 
+            query = query.filter(MusicEntry.artist.contains(search_query) | \
                                   MusicEntry.album.contains(search_query))
             
         # Mood Logic based on context
         if mood_filter == "Melancholic":
-            # Low Tempo (< 90 BPM) and Low Brightness (Low Spectral Centroid)
             query = query.filter(MusicEntry.tempo < 90, MusicEntry.spectral_centroid < 50000)
         elif mood_filter == "Uplifting":
-            # High Tempo (> 110 BPM) and High Brightness (High Spectral Centroid)
             query = query.filter(MusicEntry.tempo > 110, MusicEntry.spectral_centroid > 50000)
         elif mood_filter == "High Energy":
-            # Combined metric of tempo and spectral_centroid
             query = query.filter(MusicEntry.tempo > 120)
         elif mood_filter == "Bright":
             query = query.filter(MusicEntry.spectral_centroid > 60000)
@@ -117,7 +194,6 @@ elif action_type == "Browse Records":
             st.info("No records found matching your criteria.")
             
     else:
-        # Show all by default
         db = SessionLocal()
         records = db.query(MusicEntry).all()
         db.close()

@@ -12,6 +12,7 @@ setup(
         "pydub",
         "scipy",
         "numpy",
+        "matplotlib",
         "mutagen",
         "sqlalchemy",
         "scikit-learn",
