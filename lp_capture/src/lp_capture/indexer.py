@@ -67,6 +67,30 @@ class Indexer:
         print(f"Scan complete. Total files indexed: {files_indexed}")
         db.close()
 
+    def process_single_file(self, input_path: str, db: Session) -> Optional[MusicEntry]:
+        """
+        Processes a single file through the cleaning, metadata, and feature extraction pipeline.
+        
+        Args:
+            input_path (str): Path to the raw audio file.
+            db (Session): Database session.
+            
+        Returns:
+            Optional[MusicEntry]: The created entry or None if processing failed.
+        """
+        path = Path(input_path)
+        if not path.exists():
+            print(f"Error: File {input_path} does not exist.")
+            return None
+
+        # The existing _process_file logic handles the core pipeline.
+        # We call it and return the result.
+        try:
+            return self._process_file(path, db)
+        except Exception as e:
+            print(f"Error processing single file {input_path}: {e}")
+            return None
+
     def _process_file(self, input_path: Path, db: Session):
         """
         The internal pipeline for a single file: 
