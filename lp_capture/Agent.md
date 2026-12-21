@@ -1,23 +1,52 @@
 # Agent Instructions for lp_capture
+## project
+This is the output of the linux `tree`command: 
+```sh
+user@container:/tmp/develop/$ tree
+.
+├── Agent.md
+├── README.md
+├── requirements.txt
+├── setup.py
+├── src
+    ├── __init__.py
+    ├── api.py
+    ├── cleaner.py
+    ├── cli.py
+    ├── database.py
+    ├── fingerprinter.py
+    ├── indexer.py
+    ├── metadata_service.py
+    ├── models.py
+    ├── spectrogram_utils.py
+    └── ui_app.py
+ 
+2 directories, 15 files
 
-You are the lead software engineer for the `lp_capture` project. Your goal is to complete a tool that cleans, indexes, and allows for semantic searching of LP recordings.
+```
+Always keep the above file tree up to date.
+Whenever you create, move, or delete files, update the file tree
 
-## Current State
-- **Database**: SQLAlchemy/SQLite infrastructure is ready.
-- **Models**: `MusicEntry` model is defined.
-- **Cleaning**: `AudioCleaner` implements de-clicking and de-humming.
-- **Indexing**: `Indexer` is fully implemented; it performs recursive directory scanning, automated cleaning via `AudioCleaner`, metadata extraction (via `mutagen`), and librosa feature extraction (tempo, spectral centroid) before persisting to the database.
+## App
+lp_capture is a program for batch audio processing.
 
-## Active Tasks (Next Steps)
-1. **Fingerprinting**: Implement the "Shazam" capability using `pychromaprint`. This should allow for cross-referencing files with the AcoustID database.
-2. **Semantic Search**: Implement the "Mood" search. Use `sentence-transformers` to generate embeddings for descriptions and compare them against the `MusicEntry` records.
-3. **CLI Interface**: Create a command-line interface to allow users to:
-    - `scan [path]`
-    - `search --mood "[description]"`
-    - `list --artist [name]`
-4. **Play Logic**: Integrate a simple playback mechanism (e.g., using `pydub` or a subprocess call to `ffplay`) to play the results of a search.
+lp_capture provides a mean to analyze and remaster musical recordings. 
+It is a test-bed for digital signal processing using python and librosa.
+It provides a user interface in using streamlit.
 
-## Constraints & Preferences
-- **Modular Design**: Keep logic separated (Cleaning vs Indexing vs Searching).
-- **No Overwriting**: Never overwrite original source files; always save cleaned versions to a separate output directory.
-- **Open Source**: Keep the code clean and well-documented for public distribution.
+The program also provides means of identifying music.
+Song identification returns, song, artist and album.
+Song identifaction uses music fingerprinting services available over apis.
+
+The project contains a database. 
+Processed songs can be stored in the database.
+
+All tests
+All processing output should be stored in `/tmp/proc` 
+All outputs should be stored in `/tmp/output`
+
+the database `lp_record.db` is found in `/tmp/db` and should keep track of changes to a file
+
+It should be possible to create a profile to be applied to all files in a batch operation.
+
+

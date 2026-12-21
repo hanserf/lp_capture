@@ -7,13 +7,23 @@ services:
       - "8001:8001"
     volumes:
       - open-terminal:/home/user
-      - .:/tmp/develop
+      - ./.venv:/home/user/.venv
+     # - ./entrypoint.sh:/usr/local/bin/entrypoint.sh
+      # Application
+      - ./lp_capture:/tmp/develop
+      - ./test:/tmp/test
+      - ./proc:/tmp/proc
+      - ./out:/tmp/out
+      - ./lp_record.db:/tmp/db/lp_record.db
+      
+
     working_dir: /tmp/develop 
     environment:
-      - OPEN_TERMINAL_API_KEY=your-secret-key
-        # Pass-through from .env — values match recommendation
+      # Pass-through from .env — values match recommendation
+      - PATH="/home/user/.venv/bin:${PATH}"
+      - OPEN_TERMINAL_API_KEY
       - ACOUSTID_API_KEY
-      
+   # entrypoint: ["/usr/local/bin/entrypoint.sh"]
     network_mode: "bridge"
 
 #networks:
