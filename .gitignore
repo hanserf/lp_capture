@@ -13,3 +13,9 @@ out
 proc
 **.db
 .env
+
+lp_capture/.agents
+lp_capture/.claude
+lp_capture/.codex
+lp_capture/.open-webui
+lp_capture/temp_upload.wav

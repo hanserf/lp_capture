@@ -35,10 +35,37 @@ advanced_mode = st.sidebar.checkbox("Enable Advanced Mode", value=False)
 
 st.sidebar.markdown("---")
 st.sidebar.header("Actions")
-action_type = st.sidebar.selectbox("Choose an action", ["Browse Records", "Scan & Index New Files", "Single File Upload"])
+action_type = st.sidebar.selectbox("Choose an action", ["Initialize Database", "Browse Records", "Scan & Index New Files", "Single File Upload"])
+
+# --- Action: Initialize Database ---
+if action_type == "Initialize Database":
+    st.header("⚙️ Initialize Database")
+    
+    db = SessionLocal()
+    is_empty = True
+    try:
+        records = db.query(MusicEntry).all()
+        is_empty = len(records) == 0
+    except Exception:
+        # If table doesn't exist, it's considered empty/uninitialized
+        is_empty = True
+    finally:
+        db.close()
+
+    if is_empty:
+        st.write("The database is currently empty or the tables do not exist.")
+        if st.button("Initialize Tables"):
+            with st.spinner("Initializing..."):
+                from src.database import Base, engine
+                Base.metadata.create_all(bind=engine)
+                st.success("Database tables initialized successfully!")
+                st.rerun()
+    else:
+        st.success("Database already contains records.")
+        st.info("You can use 'Browse Records' to view the data.")
 
 # --- Action: Scan & Index ---
-if action_type == "Scan & Index New Files":
+elif action_type == "Scan & Index New Files":
     st.header("📂 Scan & Index New Files")
     st.write("Provide a directory path containing raw LP recordings. The tool will clean them, extract features, and add them to the database.")
     
