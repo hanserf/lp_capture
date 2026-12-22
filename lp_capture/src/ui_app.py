@@ -8,12 +8,12 @@ import plotly.graph_objects as go
 import plotly.express as px
 from io import BytesIO
 
-# Add the 'src' directory to the python path so that 'lp_capture' can be imported.
+# Add the package directory to the python path so that 'src' can be imported.
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from lp_capture.indexer import Indexer
-from lp_capture.database import SessionLocal
-from lp_capture.models import MusicEntry
+from src.indexer import Indexer
+from src.database import SessionLocal
+from src.models import MusicEntry
 
 # Page Config
 st.set_page_config(page_title="LP Capture Dashboard", page_icon="🎵", layout="wide")
