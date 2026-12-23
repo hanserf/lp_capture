@@ -4,9 +4,15 @@ import librosa
 import soundfile as sf
 import plotly.graph_objects as go
 from io import BytesIO
-from src.processing.pipeline import AudioPipeline
+import os
+import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from src.processing.pipeline import AudioPipeline, AudioSignal
 from src.processing.nodes import Normalizer, STFTProcessor
 from src.processing.filters import ButterworthLowPass, ButterworthHighPass
+
 
 # Page Configuration
 st.set_page_config(page_title="Audio Processing Tool - Phase 2", page_icon="🎵")
@@ -37,8 +43,8 @@ if uploaded_file is not None:
     include_lp = st.sidebar.checkbox("Include Low Pass", value=True)
     if include_lp:
         lp_cutoff = st.sidebar.slider("Cutoff (Hz)", 20, 20000, 5000)
-        lp_order = st.sidebar.slider("Order", 1, 10, 5)
-        lp_zero_phase = st.sidebar.checkbox("Zero Phase", value=True)
+        lp_order = st.sidebar.slider("LP Order", 1, 10, 5)
+        lp_zero_phase = st.sidebar.checkbox("ZLP ero Phase", value=True)
         
     # High Pass Filter Settings
     st.sidebar.markdown("---")
@@ -46,8 +52,8 @@ if uploaded_file is not None:
     include_hp = st.sidebar.checkbox("Include High Pass", value=True)
     if include_hp:
         hp_cutoff = st.sidebar.slider("Cutoff (Hz)", 20, 20000, 200)
-        hp_order = st.sidebar.slider("Order", 1, 10, 5)
-        hp_zero_phase = st.sidebar.checkbox("Zero Phase", value=True)
+        hp_order = st.sidebar.slider("HP Order", 1, 10, 5)
+        hp_zero_phase = st.sidebar.checkbox("HP Zero Phase", value=True)
 
     # STFT Processor Settings
     st.sidebar.markdown("---")

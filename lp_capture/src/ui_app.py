@@ -43,9 +43,9 @@ def get_db():
 st.sidebar.header("Settings")
 advanced_mode = st.sidebar.checkbox("Enable Advanced Mode", value=False)
 
-st.sidebar.markdown("---\")
+st.sidebar.markdown("---")
 st.sidebar.header("Navigation")
 st.sidebar.info("Navigate using the sidebar menu provided by Streamlit's multi-page structure.")
 
-st.sidebar.markdown("---\")
+st.sidebar.markdown("---")
 st.sidebar.info("Created for the lp_capture project.")
