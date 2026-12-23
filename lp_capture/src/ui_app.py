@@ -17,8 +17,19 @@ from src.models import MusicEntry
 
 # Page Config
 st.set_page_config(page_title="LP Capture Dashboard", page_icon="🎵", layout="wide")
+
+# --- Home Page Content ---
 st.title("🎵 LP Capture Dashboard")
-st.markdown("Manage, clean, and explore your LP collection.")
+st.markdown("### Welcome to the LP Capture Management System")
+st.write("""
+This dashboard allows you to:
+- **Initialize** the database.
+- **Scan & Index** new LP recordings.
+- **Browse** and filter your collection.
+- **Process** files using advanced DSP parameters.
+
+Use the sidebar to navigate through the different modules.
+""")
 
 # Initialize Database Session
 def get_db():
@@ -28,35 +39,13 @@ def get_db():
     finally:
         db.close()
 
-# --- Sidebar: Actions & Settings ---
+# --- Sidebar: Settings ---
 st.sidebar.header("Settings")
 advanced_mode = st.sidebar.checkbox("Enable Advanced Mode", value=False)
 
-st.sidebar.markdown("---")
-st.sidebar.header("Actions")
-action_type = st.sidebar.selectbox("Choose an action", [
-    "Initialize Database", 
-    "Browse Records", 
-    "Scan & Index New Files", 
-    "Single File Upload"
-])
+st.sidebar.markdown("---\")
+st.sidebar.header("Navigation")
+st.sidebar.info("Navigate using the sidebar menu provided by Streamlit's multi-page structure.")
 
-# High-level routing to modules in src/pages
-if action_type == "Initialize Database":
-    from src.pages.db_init import render_db_init
-    render_db_init()
-
-elif action_type == "Scan & Index New Files":
-    from src.pages.batch_index import render_batch_index
-    render_batch_index()
-
-elif action_type == "Single File Upload":
-    from src.pages.upload_preview import render_upload_preview
-    render_upload_preview(advanced_mode)
-
-elif action_type == "Browse Records":
-    from src.pages.browse_records import render_browse_records
-    render_browse_records()
-
-st.sidebar.markdown("---")
+st.sidebar.markdown("---\")
 st.sidebar.info("Created for the lp_capture project.")
